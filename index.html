@@ -1743,7 +1743,7 @@ details.shoplist summary small.all-done{color:var(--ok)}
           <button type="button" data-who="wife" aria-pressed="true">奥さん（LINE）</button>
           <button type="button" data-who="me" aria-pressed="false">自分（Keep）</button>
         </div>
-        <textarea id="shopPasteText" rows="4" placeholder="LINEやGoogle Keepのリストをそのまま貼り付け（改行ごとに1品）"></textarea>
+        <textarea id="shopPasteText" rows="4" placeholder="LINEやGoogle Keepのリストをそのまま貼り付け（[X]などチェック済みは自動で除外）"></textarea>
         <button type="button" class="shop-add-btn" id="shopPasteAdd">リストに追加する</button>
       </div>
 
@@ -2746,22 +2746,28 @@ details.shoplist summary small.all-done{color:var(--ok)}
   const normShopText = s => String(s || "").normalize("NFKC").replace(/[\s　]+/g, " ").trim().toLowerCase();
   const whoLabel = w => w === "wife" ? "奥さん" : "自分";
 
-  function parseShopLines(raw) {
-    const out = [];
+  function parseShopText(raw) {
+    const items = [];
+    let checkedSkipped = 0;
     const lines = String(raw || "").split(/\r?\n/);
-    const leadRe = /^[\s　]*(?:[・•●○◯■□☐☑✓✔✅\-ー―*＊→⇒▶▷▸]|[0-9０-９]+[.)．。）]\s*)+/;
+    const checkedRe = /^[\s　]*(?:[\[\［]\s*[xX×✓✔]\s*[\]\］]|[☑✓✔✅])/;
+    const leadRe = /^[\s　]*(?:[\[\［]\s*[\]\］]|[・•●○◯■□☐\-ー―*＊→⇒▶▷▸]|[0-9０-９]+[.)．。）]\s*)+/;
     const timeOnlyRe = /^\d{1,2}:\d{2}$/;
     const dateOnlyRe = /^\d{4}[\/\-年]\d{1,2}[\/\-月]\d{1,2}日?(?:\s*\([日月火水木金土]\)|\s*[日月火水木金土]曜日?)?$/;
     const shortDateRe = /^\d{1,2}[\/\-月]\d{1,2}日?(?:\s*\([日月火水木金土]\))?$/;
     for (const line of lines) {
+      if (checkedRe.test(line)) { checkedSkipped++; continue; }
       let s = line.replace(leadRe, "").trim();
       if (!s) continue;
       if (timeOnlyRe.test(s) || dateOnlyRe.test(s) || shortDateRe.test(s)) continue;
-      out.push(s);
+      items.push(s);
     }
-    return out;
+    return { items, checkedSkipped };
   }
-  window.__welkatsuShop = { parseShopLines };
+  function parseShopLines(raw) {
+    return parseShopText(raw).items;
+  }
+  window.__welkatsuShop = { parseShopLines, parseShopText };
 
   function addShopItems(texts, who) {
     const existing = new Set(S.shopList.filter(x => !x.done).map(x => normShopText(x.text)));
@@ -2941,12 +2947,18 @@ details.shoplist summary small.all-done{color:var(--ok)}
     $("shopPasteWho").querySelectorAll("button").forEach(btn => btn.setAttribute("aria-pressed", String(btn === b)));
   });
   $("shopPasteAdd").onclick = () => {
-    const items = parseShopLines($("shopPasteText").value);
-    if (!items.length) { toast("追加できる商品が見つかりませんでした", false); return; }
+    const { items, checkedSkipped } = parseShopText($("shopPasteText").value);
+    if (!items.length) {
+      toast(checkedSkipped > 0 ? "すべてチェック済みのため追加はありませんでした" : "追加できる商品が見つかりませんでした", false);
+      return;
+    }
     const { added, skipped } = addShopItems(items, shopPasteWho);
     $("shopPasteText").value = "";
-    const skipMsg = skipped ? `（重複${skipped}件スキップ）` : "";
-    toast(`${added}品を追加しました${skipMsg}`, false);
+    const notes = [];
+    if (skipped) notes.push(`重複${skipped}件スキップ`);
+    if (checkedSkipped) notes.push(`チェック済み${checkedSkipped}件除外`);
+    const noteMsg = notes.length ? `（${notes.join("・")}）` : "";
+    toast(`${added}品を追加しました${noteMsg}`, false);
   };
   $("shopStapleAddAll").onclick = () => {
     let added = 0, skipped = 0;
