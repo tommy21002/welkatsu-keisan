@@ -28,6 +28,7 @@ document.documentElement.classList.add('locked');
     var hex=Array.prototype.map.call(new Uint8Array(buf),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');
     if(H.indexOf(hex)>=0){
       try{ localStorage.setItem('welkatsu_k',k); }catch(e){}
+      if(H.indexOf(hex)===0) document.documentElement.classList.add('owner');
       document.documentElement.classList.remove('locked');
     } else {
       try{ if(localStorage.getItem('welkatsu_k')===k) localStorage.removeItem('welkatsu_k'); }catch(e){}
@@ -1430,6 +1431,261 @@ input[type=text],input[type=number],input[inputmode]{
     transform:none;
   }
 }
+
+/* とみーさん専用：買い物リスト（HSN用合言葉では非表示） */
+html:not(.owner) .owner-only{display:none!important}
+.shop-suggest{
+  margin:10px 0 0;
+  padding:8px 10px;
+  background:var(--dom-purple-soft);
+  border:1.5px solid var(--monoeye);
+  border-left:5px solid var(--monoeye);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  font-size:14px;
+  font-weight:700;
+}
+.shop-suggest[hidden]{display:none!important}
+.shop-suggest .sg-msg{flex:1 1 160px;min-width:0;line-height:1.35;word-break:break-word}
+.shop-suggest .sg-btns{display:flex;gap:6px;flex:0 0 auto}
+.shop-suggest button{
+  min-height:36px;
+  padding:0 12px;
+  font-size:13px;
+  font-weight:700;
+  border:1.5px solid var(--line-strong);
+  background:var(--surface-2);
+  color:var(--ink);
+}
+.shop-suggest button.sg-ok{
+  border-color:var(--ok);
+  background:var(--ok-bg);
+  color:var(--ok);
+}
+
+details.shoplist{margin-top:10px}
+details.shoplist summary small{margin-left:8px;font-weight:700;font-size:12px;color:var(--muted)}
+details.shoplist summary small.all-done{color:var(--ok)}
+.shop-body{padding:0 14px 14px;display:grid;gap:10px}
+.shop-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.shop-filters{display:flex;flex-wrap:wrap;gap:4px}
+.shop-filters button{
+  min-height:36px;
+  padding:0 10px;
+  font-size:13px;
+  font-weight:700;
+  border:1.5px solid var(--line);
+  background:var(--surface-2);
+  color:var(--muted);
+}
+.shop-filters button[aria-pressed="true"]{
+  border-color:var(--dom-purple);
+  background:var(--dom-purple);
+  color:var(--dom-purple-ink);
+}
+.shop-actions{display:flex;gap:6px;flex-wrap:wrap}
+.shop-actions button{
+  min-height:36px;
+  padding:0 11px;
+  font-size:13px;
+  font-weight:700;
+  border:1.5px solid var(--dom-purple);
+  background:var(--dom-purple-soft);
+  color:var(--ink);
+}
+.shop-actions button[aria-expanded="true"]{
+  border-color:var(--monoeye);
+  background:var(--dom-purple);
+  color:var(--dom-purple-ink);
+}
+
+.shop-panel{
+  border:1.5px solid var(--line);
+  background:var(--surface-2);
+  padding:10px;
+  display:grid;
+  gap:8px;
+}
+.shop-panel[hidden]{display:none!important}
+.shop-who{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.shop-who button{
+  min-height:38px;
+  font-size:13px;
+  font-weight:700;
+  border:1.5px solid var(--line);
+  background:var(--surface);
+  color:var(--muted);
+}
+.shop-who button[data-who="wife"][aria-pressed="true"]{
+  border-color:var(--monoeye);
+  background:rgba(255,46,147,.18);
+  color:var(--ink);
+}
+.shop-who button[data-who="me"][aria-pressed="true"]{
+  border-color:var(--dom-purple-hi);
+  background:var(--dom-purple-soft);
+  color:var(--ink);
+}
+.shop-panel textarea{
+  width:100%;
+  box-sizing:border-box;
+  min-height:92px;
+  padding:8px 10px;
+  font:15px/1.45 var(--font-body);
+  color:var(--ink);
+  background:var(--bg);
+  border:1.5px solid var(--line-strong);
+  resize:vertical;
+}
+.shop-panel .shop-add-btn{
+  min-height:42px;
+  font-size:14px;
+  font-weight:700;
+  border:0;
+  background:var(--dom-purple);
+  color:var(--dom-purple-ink);
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+}
+.shop-panel .shop-add-btn:disabled{opacity:.45}
+
+.staple-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.staple-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 6px;
+  background:var(--surface);
+  border:1px solid var(--line);
+}
+.staple-row .sp-name{flex:1;min-width:0;font-size:14px;word-break:break-word}
+.staple-row .sp-del{
+  min-height:36px;
+  min-width:36px;
+  padding:0 8px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--muted);
+  font-weight:700;
+}
+.staple-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
+.staple-form input{
+  min-width:0;
+  min-height:38px;
+  padding:0 10px;
+  font:14px var(--font-body);
+  color:var(--ink);
+  background:var(--bg);
+  border:1.5px solid var(--line-strong);
+}
+.staple-form select{
+  min-height:38px;
+  padding:0 6px;
+  font:13px var(--font-body);
+  color:var(--ink);
+  background:var(--bg);
+  border:1.5px solid var(--line-strong);
+}
+.staple-form button{
+  grid-column:1 / -1;
+  min-height:38px;
+  font-size:13px;
+  font-weight:700;
+  border:1.5px solid var(--dom-purple);
+  background:var(--dom-purple-soft);
+  color:var(--ink);
+}
+
+.shop-who-tag{
+  flex:0 0 auto;
+  font-size:11px;
+  font-weight:700;
+  padding:2px 6px;
+  line-height:1.3;
+  border:1px solid transparent;
+  white-space:nowrap;
+}
+.shop-who-tag.wife{
+  color:#FF9AD0;
+  background:rgba(255,46,147,.16);
+  border-color:rgba(255,46,147,.5);
+}
+.shop-who-tag.me{
+  color:var(--dom-purple-hi);
+  background:var(--dom-purple-soft);
+  border-color:rgba(156,108,224,.5);
+}
+
+.shop-items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.shop-row{
+  display:grid;
+  grid-template-columns:36px minmax(0,1fr) auto;
+  gap:6px;
+  align-items:center;
+  padding:6px;
+  background:var(--surface-2);
+  border:1px solid var(--line);
+}
+.shop-row.done{opacity:.55;background:var(--bg)}
+.shop-row .sp-chk{
+  width:36px;
+  height:36px;
+  padding:0;
+  font-size:16px;
+  font-weight:700;
+  border:1.5px solid var(--line-strong);
+  background:var(--surface);
+  color:var(--ok);
+  display:grid;
+  place-items:center;
+}
+.shop-row.done .sp-chk{border-color:var(--ok);background:var(--ok-bg)}
+.shop-row .sp-main{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.shop-row .sp-text{font-size:15px;font-weight:700;word-break:break-word;min-width:0}
+.shop-row.done .sp-text{text-decoration:line-through;font-weight:400}
+.shop-row .sp-btns{display:flex;gap:4px;align-items:center}
+.shop-row .sp-cart{
+  min-height:36px;
+  padding:0 9px;
+  font-size:12px;
+  font-weight:700;
+  border:1.5px solid var(--dom-purple);
+  background:var(--dom-purple);
+  color:var(--dom-purple-ink);
+  white-space:nowrap;
+}
+.shop-row .sp-star,.shop-row .sp-del{
+  min-width:34px;
+  min-height:36px;
+  padding:0 6px;
+  font-size:15px;
+  font-weight:700;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--muted);
+}
+.shop-row .sp-star.on{
+  color:#FFD166;
+  border-color:#B88918;
+  background:rgba(255,209,102,.14);
+}
+.shop-empty{font-size:13px;color:var(--muted);padding:8px 2px;line-height:1.5}
+.shop-foot{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;padding-top:2px}
+.shop-foot button{
+  min-height:36px;
+  padding:0 12px;
+  font-size:12px;
+  font-weight:700;
+  border:1px solid var(--line-strong);
+  background:var(--surface-2);
+  color:var(--muted);
+}
+.shop-foot button.del{border-color:var(--ng);background:var(--ng-bg);color:var(--ng)}
+@media (max-width:420px){
+  .shop-row{grid-template-columns:36px minmax(0,1fr)}
+  .shop-row .sp-btns{grid-column:2 / -1;justify-content:flex-end}
+}
 </style>
 <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 </head>
@@ -1457,6 +1713,61 @@ input[type=text],input[type=number],input[inputmode]{
     </section>
     <nav class="tabs" id="tabs" aria-label="カゴの切り替え"></nav>
   </div>
+
+  <section class="shop-suggest owner-only" id="shopSuggest" hidden aria-live="polite">
+    <span class="sg-msg" id="shopSuggestMsg"></span>
+    <span class="sg-btns">
+      <button type="button" class="sg-ok" id="shopSuggestOk">済にする</button>
+      <button type="button" id="shopSuggestClose">閉じる</button>
+    </span>
+  </section>
+
+  <details class="settings shoplist owner-only" id="shopBox">
+    <summary><span>買い物リスト<small id="shopCount"></small></span></summary>
+    <div class="shop-body">
+      <div class="shop-top">
+        <div class="shop-filters" id="shopFilters" role="group" aria-label="買い物リストの絞り込み">
+          <button type="button" data-filter="all" aria-pressed="true">すべて</button>
+          <button type="button" data-filter="wife" aria-pressed="false">奥さん</button>
+          <button type="button" data-filter="me" aria-pressed="false">自分</button>
+          <button type="button" data-filter="todo" aria-pressed="false">残り</button>
+        </div>
+        <div class="shop-actions">
+          <button type="button" id="shopPasteToggle" aria-expanded="false" aria-controls="shopPastePanel">＋ コピペ追加</button>
+          <button type="button" id="shopStapleToggle" aria-expanded="false" aria-controls="shopStaplePanel">★ 定番</button>
+        </div>
+      </div>
+
+      <div class="shop-panel" id="shopPastePanel" hidden>
+        <div class="shop-who" id="shopPasteWho" role="group" aria-label="だれのリストか">
+          <button type="button" data-who="wife" aria-pressed="true">奥さん（LINE）</button>
+          <button type="button" data-who="me" aria-pressed="false">自分（Keep）</button>
+        </div>
+        <textarea id="shopPasteText" rows="4" placeholder="LINEやGoogle Keepのリストをそのまま貼り付け（改行ごとに1品）"></textarea>
+        <button type="button" class="shop-add-btn" id="shopPasteAdd">リストに追加する</button>
+      </div>
+
+      <div class="shop-panel" id="shopStaplePanel" hidden>
+        <button type="button" class="shop-add-btn" id="shopStapleAddAll">定番をすべてリストに追加</button>
+        <ul class="staple-list" id="shopStapleList"></ul>
+        <div class="staple-form">
+          <input id="shopStapleInput" type="text" autocomplete="off" placeholder="定番品を追加（例：食器用洗剤）">
+          <select id="shopStapleWho" aria-label="定番品の区分">
+            <option value="me">自分</option>
+            <option value="wife">奥さん</option>
+          </select>
+          <button type="button" id="shopStapleCreate">定番に追加</button>
+        </div>
+      </div>
+
+      <ul class="shop-items" id="shopItems"></ul>
+
+      <div class="shop-foot">
+        <button type="button" id="shopClearDone">済みを消す</button>
+        <button type="button" id="shopClearAll">リストを空にする</button>
+      </div>
+    </div>
+  </details>
 
   <div class="list" id="list"></div>
 
@@ -1575,9 +1886,11 @@ input[type=text],input[type=number],input[inputmode]{
   const cents = n => Math.round(n * 100);
 
   // ---- 状態 ----
-  const fresh = () => ({ baskets: [{ items: [] }], cur: 0, limit: 5000, rate: 1.5, memo: {} });
+  const fresh = () => ({ baskets: [{ items: [] }], cur: 0, limit: 5000, rate: 1.5, memo: {}, shopList: [], staples: [] });
   let S = fresh();
   try { const raw = localStorage.getItem(KEY); if (raw) { const v = JSON.parse(raw); if (v && Array.isArray(v.baskets) && v.baskets.length) S = Object.assign(fresh(), v); } } catch (e) {}
+  if (!Array.isArray(S.shopList)) S.shopList = [];
+  if (!Array.isArray(S.staples)) S.staples = [];
   if (S.cur >= S.baskets.length) S.cur = 0;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -1868,14 +2181,22 @@ input[type=text],input[type=number],input[inputmode]{
   $("nextBtn").onclick = () => addTo(+$("nextBtn").dataset.idx);
   function addTo(idx) {
     const unit = priceVal(); if (!unit || !draft) return;
+    const shopId = draft.shopId || null;
     const item = { name: $("fName").value.trim(), unit, qty: draft.qty, tax: draft.tax, jan: draft.jan || "" };
     while (S.baskets.length <= idx) S.baskets.push({ items: [] });
     const moved = idx !== S.cur;
     S.cur = idx;
     basket().items.push(item);
-    if (moved) setTimeout(() => toast(`カゴ${idx + 1}に入れました`, false), 0);
+    let shopDoneMsg = "";
+    if (shopId) {
+      const target = S.shopList.find(x => x.id === shopId);
+      if (target && !target.done) { target.done = true; shopDoneMsg = "（リストも済にしました）"; }
+    }
+    if (moved) setTimeout(() => toast(`カゴ${idx + 1}に入れました${shopDoneMsg}`, false), 0);
+    else if (shopDoneMsg) setTimeout(() => toast(`リストも済にしました`, false), 0);
     if (item.jan) S.memo[item.jan] = { name: item.name, unit, tax: item.tax };
-    save(); closeSheet(); render();
+    save(); closeSheet(); render(); renderShopList();
+    if (!shopId && item.name) checkShopMatch(item.name);
     if (judge(totalOf(basket().items)) === "ng") { try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (e) {} }
   };
 
@@ -2267,9 +2588,11 @@ input[type=text],input[type=number],input[inputmode]{
     } else if (opts.jan) { ignoreCode = { code: opts.jan, until: Date.now() + 3000 }; stopPriceCam(); startScan(); } // 商品のJAN→価格の流れ：次の商品のバーコードへ（同じ商品は3秒読まない）
     else { try { $("video").play(); } catch (e) {} $("priceShot").disabled = false; $("scanMsg").innerHTML = "<b>次の値札を枠に入れてください（自動で読みます）</b><br>終わったら「閉じる」"; }
     $("scanAddedText").textContent = msg; $("scanAdded").hidden = false; $("scanUndo").disabled = false;
+    if (item.name) checkShopMatch(item.name);
     if (jan && !item.name) lookupName(jan).then(n => { // 商品名はあとから届いたら入れる
       if (!n || item.name) return;
       item.name = n; if (S.memo[jan]) S.memo[jan].name = n; save(); render();
+      checkShopMatch(n);
       if (lastAdded && lastAdded.item === item) $("scanAddedText").textContent = `「${n}」` + msg;
     });
     return true;
@@ -2415,6 +2738,277 @@ input[type=text],input[type=number],input[inputmode]{
   });
   syncStoreBtns();
   renderStores();
+
+  // ---- 買い物リスト（とみーさん専用：コピペ取り込み・定番品・カゴ連動） ----
+  const isOwner = () => document.documentElement.classList.contains("owner");
+  let shopFilter = "all", shopPasteWho = "wife", shopSeq = Date.now(), shopSuggestId = null;
+  const nextShopId = () => { const now = Date.now(); shopSeq = Math.max(shopSeq + 1, now); return shopSeq; };
+  const normShopText = s => String(s || "").normalize("NFKC").replace(/[\s　]+/g, " ").trim().toLowerCase();
+  const whoLabel = w => w === "wife" ? "奥さん" : "自分";
+
+  function parseShopLines(raw) {
+    const out = [];
+    const lines = String(raw || "").split(/\r?\n/);
+    const leadRe = /^[\s　]*(?:[・•●○◯■□☐☑✓✔✅\-ー―*＊→⇒▶▷▸]|[0-9０-９]+[.)．。）]\s*)+/;
+    const timeOnlyRe = /^\d{1,2}:\d{2}$/;
+    const dateOnlyRe = /^\d{4}[\/\-年]\d{1,2}[\/\-月]\d{1,2}日?(?:\s*\([日月火水木金土]\)|\s*[日月火水木金土]曜日?)?$/;
+    const shortDateRe = /^\d{1,2}[\/\-月]\d{1,2}日?(?:\s*\([日月火水木金土]\))?$/;
+    for (const line of lines) {
+      let s = line.replace(leadRe, "").trim();
+      if (!s) continue;
+      if (timeOnlyRe.test(s) || dateOnlyRe.test(s) || shortDateRe.test(s)) continue;
+      out.push(s);
+    }
+    return out;
+  }
+  window.__welkatsuShop = { parseShopLines };
+
+  function addShopItems(texts, who) {
+    const existing = new Set(S.shopList.filter(x => !x.done).map(x => normShopText(x.text)));
+    let added = 0, skipped = 0;
+    for (const rawText of texts) {
+      const text = String(rawText || "").trim();
+      if (!text) continue;
+      const key = normShopText(text);
+      if (existing.has(key)) { skipped++; continue; }
+      existing.add(key);
+      S.shopList.push({ id: nextShopId(), text, who: who === "wife" ? "wife" : "me", done: false });
+      added++;
+    }
+    if (added > 0) save();
+    renderShopList();
+    return { added, skipped };
+  }
+
+  function hasStaple(text, who) {
+    const key = normShopText(text), w = who === "wife" ? "wife" : "me";
+    return S.staples.some(st => st.who === w && normShopText(st.text) === key);
+  }
+
+  function toggleStaple(item) {
+    const key = normShopText(item.text), w = item.who === "wife" ? "wife" : "me";
+    const idx = S.staples.findIndex(st => st.who === w && normShopText(st.text) === key);
+    if (idx >= 0) {
+      S.staples.splice(idx, 1);
+      save(); renderShopList(); renderStaples();
+      toast(`「${item.text}」を定番から外しました`, false);
+    } else {
+      S.staples.push({ id: nextShopId(), text: item.text, who: w });
+      save(); renderShopList(); renderStaples();
+      toast(`「${item.text}」を定番に登録しました`, false);
+    }
+  }
+
+  function openSheetForShop(item) {
+    openSheet(false);
+    if (!draft) return;
+    draft.shopId = item.id;
+    $("fName").value = item.text;
+    $("nameOpen").textContent = `商品名：${item.text}（変える）`;
+  }
+
+  function checkShopMatch(itemName) {
+    if (!isOwner()) return;
+    const norm = normShopText(itemName);
+    if (norm.length < 2) return;
+    const hit = S.shopList.find(it => {
+      if (it.done) return false;
+      const t = normShopText(it.text);
+      return t.length >= 2 && (norm.includes(t) || t.includes(norm));
+    });
+    if (!hit) return;
+    shopSuggestId = hit.id;
+    $("shopSuggestMsg").textContent = `「${hit.text}」（${whoLabel(hit.who)}）を買い物リストから済にしますか？`;
+    $("shopSuggest").hidden = false;
+  }
+
+  function renderStaples() {
+    const ul = $("shopStapleList"); if (!ul) return;
+    ul.replaceChildren();
+    $("shopStapleAddAll").disabled = S.staples.length === 0;
+    if (!S.staples.length) {
+      const li = document.createElement("li"); li.className = "shop-empty";
+      li.textContent = "まだ定番品がありません。リストの「★」か下の欄から登録できます。";
+      ul.append(li);
+      return;
+    }
+    for (const st of S.staples) {
+      const li = document.createElement("li"); li.className = "staple-row";
+      const tag = document.createElement("span"); tag.className = `shop-who-tag ${st.who}`; tag.textContent = whoLabel(st.who);
+      const nm = document.createElement("span"); nm.className = "sp-name"; nm.textContent = st.text;
+      const del = document.createElement("button"); del.type = "button"; del.className = "sp-del"; del.textContent = "×";
+      del.setAttribute("aria-label", `${st.text}を定番から削除`);
+      del.onclick = () => { S.staples = S.staples.filter(x => x.id !== st.id); save(); renderStaples(); renderShopList(); };
+      li.append(tag, nm, del);
+      ul.append(li);
+    }
+  }
+
+  function renderShopList() {
+    const total = S.shopList.length;
+    const todo = S.shopList.filter(x => !x.done).length;
+    const cnt = $("shopCount");
+    if (cnt) {
+      cnt.classList.remove("all-done");
+      if (!total) cnt.textContent = "未登録";
+      else if (todo === 0) { cnt.textContent = `完了 ${total}/${total}`; cnt.classList.add("all-done"); }
+      else cnt.textContent = `残り ${todo} / ${total}品`;
+    }
+    const ul = $("shopItems"); if (!ul) return;
+    ul.replaceChildren();
+
+    const filtered = S.shopList.filter(it => {
+      if (shopFilter === "wife") return it.who === "wife";
+      if (shopFilter === "me") return it.who === "me";
+      if (shopFilter === "todo") return !it.done;
+      return true;
+    }).slice().sort((a, b) => Number(a.done) - Number(b.done) || a.id - b.id);
+
+    if (!filtered.length) {
+      const li = document.createElement("li"); li.className = "shop-empty";
+      li.textContent = total ? "この絞り込みに当てはまる商品はありません。" : "まだリストが空です。「＋ コピペ追加」でLINEやGoogle Keepのリストを貼り付けてください。";
+      ul.append(li);
+    } else {
+      for (const it of filtered) {
+        const li = document.createElement("li"); li.className = `shop-row${it.done ? " done" : ""}`;
+        const chk = document.createElement("button"); chk.type = "button"; chk.className = "sp-chk";
+        chk.textContent = it.done ? "✓" : "";
+        chk.setAttribute("aria-label", `${it.text}を${it.done ? "未購入に戻す" : "済みにする"}`);
+        chk.onclick = () => {
+          it.done = !it.done;
+          if (it.done && shopSuggestId === it.id) { shopSuggestId = null; $("shopSuggest").hidden = true; }
+          save(); renderShopList();
+        };
+
+        const main = document.createElement("div"); main.className = "sp-main";
+        const tag = document.createElement("span"); tag.className = `shop-who-tag ${it.who}`; tag.textContent = whoLabel(it.who);
+        const txt = document.createElement("span"); txt.className = "sp-text"; txt.textContent = it.text;
+        main.append(tag, txt);
+
+        const btns = document.createElement("div"); btns.className = "sp-btns";
+        if (!it.done) {
+          const cart = document.createElement("button"); cart.type = "button"; cart.className = "sp-cart"; cart.textContent = "カゴへ";
+          cart.onclick = () => openSheetForShop(it);
+          btns.append(cart);
+        }
+        const starred = hasStaple(it.text, it.who);
+        const star = document.createElement("button"); star.type = "button"; star.className = `sp-star${starred ? " on" : ""}`;
+        star.textContent = starred ? "★" : "☆";
+        star.setAttribute("aria-label", `${it.text}を定番に${starred ? "から外す" : "登録"}`);
+        star.onclick = () => toggleStaple(it);
+
+        const del = document.createElement("button"); del.type = "button"; del.className = "sp-del"; del.textContent = "×";
+        del.setAttribute("aria-label", `${it.text}を削除`);
+        del.onclick = () => {
+          S.shopList = S.shopList.filter(x => x.id !== it.id);
+          if (shopSuggestId === it.id) { shopSuggestId = null; $("shopSuggest").hidden = true; }
+          save(); renderShopList();
+        };
+        btns.append(star, del);
+
+        li.append(chk, main, btns);
+        ul.append(li);
+      }
+    }
+    const doneCount = total - todo;
+    $("shopClearDone").disabled = doneCount === 0;
+    $("shopClearAll").disabled = total === 0;
+    if (shopSuggestId && !S.shopList.some(x => x.id === shopSuggestId && !x.done)) {
+      shopSuggestId = null; $("shopSuggest").hidden = true;
+    }
+  }
+
+  $("shopFilters").addEventListener("click", e => {
+    const b = e.target.closest("button[data-filter]"); if (!b) return;
+    shopFilter = b.dataset.filter;
+    $("shopFilters").querySelectorAll("button").forEach(btn => btn.setAttribute("aria-pressed", String(btn === b)));
+    renderShopList();
+  });
+  function syncShopPanels(which) {
+    const pOpen = which === "paste" ? $("shopPastePanel").hidden : false;
+    const sOpen = which === "staple" ? $("shopStaplePanel").hidden : false;
+    $("shopPastePanel").hidden = !pOpen;
+    $("shopStaplePanel").hidden = !sOpen;
+    $("shopPasteToggle").setAttribute("aria-expanded", String(pOpen));
+    $("shopStapleToggle").setAttribute("aria-expanded", String(sOpen));
+    if (pOpen) setTimeout(() => $("shopPasteText").focus(), 40);
+  }
+  $("shopPasteToggle").onclick = () => syncShopPanels("paste");
+  $("shopStapleToggle").onclick = () => syncShopPanels("staple");
+  $("shopPasteWho").addEventListener("click", e => {
+    const b = e.target.closest("button[data-who]"); if (!b) return;
+    shopPasteWho = b.dataset.who;
+    $("shopPasteWho").querySelectorAll("button").forEach(btn => btn.setAttribute("aria-pressed", String(btn === b)));
+  });
+  $("shopPasteAdd").onclick = () => {
+    const items = parseShopLines($("shopPasteText").value);
+    if (!items.length) { toast("追加できる商品が見つかりませんでした", false); return; }
+    const { added, skipped } = addShopItems(items, shopPasteWho);
+    $("shopPasteText").value = "";
+    const skipMsg = skipped ? `（重複${skipped}件スキップ）` : "";
+    toast(`${added}品を追加しました${skipMsg}`, false);
+  };
+  $("shopStapleAddAll").onclick = () => {
+    let added = 0, skipped = 0;
+    const existing = new Set(S.shopList.filter(x => !x.done).map(x => normShopText(x.text)));
+    for (const st of S.staples) {
+      const key = normShopText(st.text);
+      if (existing.has(key)) { skipped++; continue; }
+      existing.add(key);
+      S.shopList.push({ id: nextShopId(), text: st.text, who: st.who === "wife" ? "wife" : "me", done: false });
+      added++;
+    }
+    if (added > 0) save();
+    renderShopList();
+    const skipMsg = skipped ? `（重複${skipped}件スキップ）` : "";
+    toast(`定番から${added}品を追加しました${skipMsg}`, false);
+  };
+  $("shopStapleCreate").onclick = () => {
+    const text = $("shopStapleInput").value.trim();
+    if (!text) return;
+    const who = $("shopStapleWho").value === "wife" ? "wife" : "me";
+    if (hasStaple(text, who)) { toast("すでに定番に登録されています", false); return; }
+    S.staples.push({ id: nextShopId(), text, who });
+    $("shopStapleInput").value = "";
+    save(); renderStaples(); renderShopList();
+    toast(`「${text}」を定番に登録しました`, false);
+  };
+  $("shopStapleInput").addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault(); $("shopStapleCreate").click();
+  });
+  function resetArm(btn, label) { btn.dataset.arm = ""; btn.textContent = label; btn.classList.remove("del"); }
+  $("shopClearDone").onclick = () => {
+    const n = S.shopList.filter(x => x.done).length;
+    if (!n) return;
+    S.shopList = S.shopList.filter(x => !x.done);
+    save(); renderShopList();
+    toast(`済みの${n}品を消しました`, false);
+  };
+  $("shopClearAll").onclick = () => {
+    const btn = $("shopClearAll");
+    if (!S.shopList.length) return;
+    if (btn.dataset.arm !== "1") {
+      btn.dataset.arm = "1"; btn.textContent = "本当に全部消す"; btn.classList.add("del");
+      setTimeout(() => { if (btn.dataset.arm === "1") resetArm(btn, "リストを空にする"); }, 4000);
+      return;
+    }
+    resetArm(btn, "リストを空にする");
+    S.shopList = []; shopSuggestId = null; $("shopSuggest").hidden = true;
+    save(); renderShopList();
+    toast("買い物リストを空にしました", false);
+  };
+  $("shopSuggestOk").onclick = () => {
+    if (!shopSuggestId) return;
+    const target = S.shopList.find(x => x.id === shopSuggestId);
+    if (target) { target.done = true; save(); toast(`「${target.text}」を済にしました`, false); }
+    shopSuggestId = null; $("shopSuggest").hidden = true;
+    renderShopList();
+  };
+  $("shopSuggestClose").onclick = () => { shopSuggestId = null; $("shopSuggest").hidden = true; };
+
+  renderStaples();
+  renderShopList();
 
   render();
   renderLog();
